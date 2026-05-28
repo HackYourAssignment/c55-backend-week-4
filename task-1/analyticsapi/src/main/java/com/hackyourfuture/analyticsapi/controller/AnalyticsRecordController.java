@@ -1,5 +1,4 @@
 package com.hackyourfuture.analyticsapi.controller;
-
 import com.hackyourfuture.analyticsapi.dto.AnalyticsRecordResponse;
 import com.hackyourfuture.analyticsapi.dto.CreateAnalyticsRecordRequest;
 import com.hackyourfuture.analyticsapi.dto.ReplaceAnalyticsRecordRequest;
