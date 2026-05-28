@@ -1,24 +1,30 @@
 package com.hackyourfuture.analyticsapi.controller;
+
 import com.hackyourfuture.analyticsapi.dto.AnalyticsRecordResponse;
+import com.hackyourfuture.analyticsapi.dto.AnalyticsSummaryResponse;
 import com.hackyourfuture.analyticsapi.dto.CreateAnalyticsRecordRequest;
 import com.hackyourfuture.analyticsapi.dto.ReplaceAnalyticsRecordRequest;
 import com.hackyourfuture.analyticsapi.service.AnalyticsRecordService;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.RequestParam;
-import java.time.LocalDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.PathVariable;
-import java.util.List;
-import com.hackyourfuture.analyticsapi.dto.AnalyticsSummaryResponse;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/analytics-records")
 public class AnalyticsRecordController {
+
     private final AnalyticsRecordService analyticsRecordService;
 
     /**
@@ -30,7 +36,6 @@ public class AnalyticsRecordController {
         this.analyticsRecordService = analyticsRecordService;
     }
 
-
     /**
      * Creates a new analytics record from the supplied payload.
      *
@@ -38,11 +43,10 @@ public class AnalyticsRecordController {
      * @return a {@link ResponseEntity} with HTTP 201 (Created) wrapping the persisted record
      */
     @PostMapping
-    public ResponseEntity<AnalyticsRecordResponse>
-    createRecord(@Valid @RequestBody CreateAnalyticsRecordRequest request)
-    {
-        AnalyticsRecordResponse response =
-                analyticsRecordService.createRecord(request);
+    public ResponseEntity<AnalyticsRecordResponse> createRecord(
+            @Valid @RequestBody CreateAnalyticsRecordRequest request
+    ) {
+        AnalyticsRecordResponse response = analyticsRecordService.createRecord(request);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
@@ -67,11 +71,10 @@ public class AnalyticsRecordController {
      *         if no record exists for the given trace ID
      */
     @GetMapping("/{traceId}")
-    public AnalyticsRecordResponse getRecordByTraceId(
-            @PathVariable String traceId
-    ) {
+    public AnalyticsRecordResponse getRecordByTraceId(@PathVariable String traceId) {
         return analyticsRecordService.getRecordByTraceId(traceId);
     }
+
     /**
      * Deletes the analytics record identified by the given trace ID.
      *
@@ -81,9 +84,7 @@ public class AnalyticsRecordController {
      *         if no record exists for the given trace ID
      */
     @DeleteMapping("/{traceId}")
-    public ResponseEntity<Void> deleteRecord(
-            @PathVariable String traceId
-    ) {
+    public ResponseEntity<Void> deleteRecord(@PathVariable String traceId) {
         analyticsRecordService.deleteRecord(traceId);
         return ResponseEntity.noContent().build();
     }
@@ -125,12 +126,7 @@ public class AnalyticsRecordController {
             @RequestParam(required = false) LocalDateTime startTime,
             @RequestParam(required = false) LocalDateTime endTime
     ) {
-        return analyticsRecordService.getFilteredRecords(
-                eventType,
-                eventSource,
-                startTime,
-                endTime
-        );
+        return analyticsRecordService.getFilteredRecords(eventType, eventSource, startTime, endTime);
     }
 
     /**

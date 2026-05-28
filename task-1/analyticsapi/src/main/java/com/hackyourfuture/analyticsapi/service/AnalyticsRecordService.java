@@ -1,17 +1,21 @@
 package com.hackyourfuture.analyticsapi.service;
 
-
 import com.hackyourfuture.analyticsapi.dto.AnalyticsRecordResponse;
 import com.hackyourfuture.analyticsapi.dto.AnalyticsSummaryResponse;
 import com.hackyourfuture.analyticsapi.dto.CreateAnalyticsRecordRequest;
 import com.hackyourfuture.analyticsapi.dto.ReplaceAnalyticsRecordRequest;
+import com.hackyourfuture.analyticsapi.exception.AnalyticsRecordNotFoundException;
+import com.hackyourfuture.analyticsapi.exception.InvalidDateRangeException;
 import com.hackyourfuture.analyticsapi.model.AnalyticsRecord;
 import org.springframework.stereotype.Service;
-import com.hackyourfuture.analyticsapi.exception.AnalyticsRecordNotFoundException;
-import java.time.LocalDateTime;
-import java.util.*;
 
-import com.hackyourfuture.analyticsapi.exception.InvalidDateRangeException;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class AnalyticsRecordService {
@@ -41,23 +45,6 @@ public class AnalyticsRecordService {
     }
 
     /**
-     * Converts an internal {@link AnalyticsRecord} domain object into its outward
-     * facing {@link AnalyticsRecordResponse} representation.
-     *
-     * @param record the domain record to convert
-     * @return the response DTO populated from the given record
-     */
-    private AnalyticsRecordResponse mapToResponse(AnalyticsRecord record) {
-        return AnalyticsRecordResponse.builder()
-                .traceId(record.getTraceId())
-                .eventType(record.getEventType())
-                .eventSource(record.getEventSource())
-                .anonymizedSessionId(record.getAnonymizedSessionId())
-                .timestamp(record.getTimestamp())
-                .build();
-    }
-
-    /**
      * Returns every stored analytics record as a list of response DTOs.
      *
      * @return the list of all analytics records (empty if none exist)
@@ -77,7 +64,6 @@ public class AnalyticsRecordService {
      * @throws AnalyticsRecordNotFoundException if no record exists for the given trace ID
      */
     public AnalyticsRecordResponse getRecordByTraceId(String traceId) {
-
         AnalyticsRecord record = records.get(traceId);
 
         if (record == null) {
@@ -88,6 +74,7 @@ public class AnalyticsRecordService {
 
         return mapToResponse(record);
     }
+
     /**
      * Deletes the analytics record identified by the given trace ID.
      *
@@ -95,7 +82,6 @@ public class AnalyticsRecordService {
      * @throws AnalyticsRecordNotFoundException if no record exists for the given trace ID
      */
     public void deleteRecord(String traceId) {
-
         AnalyticsRecord record = records.get(traceId);
 
         if (record == null) {
@@ -117,7 +103,6 @@ public class AnalyticsRecordService {
      * @throws AnalyticsRecordNotFoundException if no record exists for the given trace ID
      */
     public AnalyticsRecordResponse replaceRecord(String traceId, ReplaceAnalyticsRecordRequest request) {
-
         if (!records.containsKey(traceId)) {
             throw new AnalyticsRecordNotFoundException(
                     "Analytics record not found with trace ID: " + traceId
@@ -136,6 +121,7 @@ public class AnalyticsRecordService {
 
         return mapToResponse(updatedRecord);
     }
+
     /**
      * Returns the subset of analytics records that match all supplied filters.
      * Each filter parameter is optional; {@code null} values are skipped.
@@ -168,6 +154,32 @@ public class AnalyticsRecordService {
     }
 
     /**
+     * Computes an aggregated summary of all stored analytics records, including
+     * the total record count, a count per event type, and the number of distinct
+     * anonymized sessions.
+     *
+     * @return the aggregated summary across all stored records
+     */
+    public AnalyticsSummaryResponse getSummary() {
+        Map<String, Integer> totalsByEventType = new HashMap<>();
+        Set<String> uniqueSessions = new HashSet<>();
+
+        for (AnalyticsRecord record : records.values()) {
+            totalsByEventType.put(
+                    record.getEventType(),
+                    totalsByEventType.getOrDefault(record.getEventType(), 0) + 1
+            );
+            uniqueSessions.add(record.getAnonymizedSessionId());
+        }
+
+        return AnalyticsSummaryResponse.builder()
+                .totalRecords(records.size())
+                .totalsByEventType(totalsByEventType)
+                .uniqueSessions(uniqueSessions.size())
+                .build();
+    }
+
+    /**
      * Validates that the provided date range is well-formed when both bounds are
      * supplied. A {@code null} bound is treated as unbounded and is therefore valid.
      *
@@ -180,36 +192,22 @@ public class AnalyticsRecordService {
         if (startTime != null && endTime != null && startTime.isAfter(endTime)) {
             throw new InvalidDateRangeException("startTime must be before endTime");
         }
-
     }
 
     /**
-     * Computes an aggregated summary of all stored analytics records, including
-     * the total record count, a count per event type, and the number of distinct
-     * anonymized sessions.
+     * Converts an internal {@link AnalyticsRecord} domain object into its outward
+     * facing {@link AnalyticsRecordResponse} representation.
      *
-     * @return the aggregated summary across all stored records
+     * @param record the domain record to convert
+     * @return the response DTO populated from the given record
      */
-    public AnalyticsSummaryResponse getSummary() {
-
-        Map<String, Integer> totalsByEventType = new HashMap<>();
-
-        Set<String> uniqueSessions = new HashSet<>();
-
-        for (AnalyticsRecord record : records.values()) {
-
-            totalsByEventType.put(
-                    record.getEventType(),
-                    totalsByEventType.getOrDefault(record.getEventType(), 0) + 1
-            );
-
-            uniqueSessions.add(record.getAnonymizedSessionId());
-        }
-
-        return AnalyticsSummaryResponse.builder()
-                .totalRecords(records.size())
-                .totalsByEventType(totalsByEventType)
-                .uniqueSessions(uniqueSessions.size())
+    private AnalyticsRecordResponse mapToResponse(AnalyticsRecord record) {
+        return AnalyticsRecordResponse.builder()
+                .traceId(record.getTraceId())
+                .eventType(record.getEventType())
+                .eventSource(record.getEventSource())
+                .anonymizedSessionId(record.getAnonymizedSessionId())
+                .timestamp(record.getTimestamp())
                 .build();
     }
 }

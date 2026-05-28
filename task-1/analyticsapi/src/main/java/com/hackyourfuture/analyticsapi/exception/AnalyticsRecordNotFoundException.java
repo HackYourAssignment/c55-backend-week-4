@@ -1,7 +1,5 @@
 package com.hackyourfuture.analyticsapi.exception;
 
-
-
 public class AnalyticsRecordNotFoundException extends RuntimeException {
 
     /**
