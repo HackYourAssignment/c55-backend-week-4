@@ -14,8 +14,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+
 @RestController
 @RequestMapping("/records")
+
 public class AnalyticsRecordController {
 
 private final AnalyticsRecordService service;
