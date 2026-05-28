@@ -3,7 +3,6 @@ package com.hackyourfuture.analyticsapi.controller;
 import com.hackyourfuture.analyticsapi.dto.AnalyticsRecordResponse;
 import com.hackyourfuture.analyticsapi.dto.CreateAnalyticsRecordRequest;
 import com.hackyourfuture.analyticsapi.dto.ReplaceAnalyticsRecordRequest;
-import com.hackyourfuture.analyticsapi.model.AnalyticsRecord;
 import com.hackyourfuture.analyticsapi.service.AnalyticsRecordService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestParam;
