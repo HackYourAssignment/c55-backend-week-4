@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.OffsetDateTime;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -19,7 +18,7 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
 	@ExceptionHandler(ResourceNotFoundException.class)
-	public ResponseEntity<Map<String, Object>> handleResourceNotFound(
+	public ResponseEntity<Map<String, String>> handleResourceNotFound(
 			ResourceNotFoundException exception,
 			HttpServletRequest request
 	) {
@@ -27,7 +26,7 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<Map<String, Object>> handleValidationErrors(
+	public ResponseEntity<Map<String, String>> handleValidationErrors(
 			MethodArgumentNotValidException exception,
 			HttpServletRequest request
 	) {
@@ -43,7 +42,7 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(ConstraintViolationException.class)
-	public ResponseEntity<Map<String, Object>> handleConstraintViolations(
+	public ResponseEntity<Map<String, String>> handleConstraintViolations(
 			ConstraintViolationException exception,
 			HttpServletRequest request
 	) {
@@ -59,12 +58,12 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler({IllegalArgumentException.class, MethodArgumentTypeMismatchException.class})
-	public ResponseEntity<Map<String, Object>> handleBadRequest(RuntimeException exception, HttpServletRequest request) {
+	public ResponseEntity<Map<String, String>> handleBadRequest(RuntimeException exception, HttpServletRequest request) {
 		return buildErrorResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
 	}
 
 	@ExceptionHandler(HttpMessageNotReadableException.class)
-	public ResponseEntity<Map<String, Object>> handleUnreadableMessage(
+	public ResponseEntity<Map<String, String>> handleUnreadableMessage(
 			HttpMessageNotReadableException exception,
 			HttpServletRequest request
 	) {
@@ -74,18 +73,29 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(Exception.class)
-	public ResponseEntity<Map<String, Object>> handleUnexpected(Exception exception, HttpServletRequest request) {
+	public ResponseEntity<Map<String, String>> handleUnexpected(Exception exception, HttpServletRequest request) {
 		return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", request.getRequestURI());
 	}
 
-	private ResponseEntity<Map<String, Object>> buildErrorResponse(HttpStatus status, String message, String path) {
-		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("timestamp", OffsetDateTime.now());
-		body.put("status", status.value());
-		body.put("error", status.getReasonPhrase());
-		body.put("message", message);
-		body.put("path", path);
+	private ResponseEntity<Map<String, String>> buildErrorResponse(HttpStatus status, String message, String path) {
+		String safeMessage = normalizeText(message, status.getReasonPhrase());
+		String safePath = normalizeText(path, "/");
+
+		Map<String, String> body = Map.of(
+				"timestamp", OffsetDateTime.now().toString(),
+				"status", Integer.toString(status.value()),
+				"error", status.getReasonPhrase(),
+				"message", safeMessage,
+				"path", safePath
+		);
 
 		return ResponseEntity.status(status).body(body);
+	}
+
+	private String normalizeText(String value, String fallback) {
+		if (value == null || value.isBlank()) {
+			return fallback;
+		}
+		return value;
 	}
 }
