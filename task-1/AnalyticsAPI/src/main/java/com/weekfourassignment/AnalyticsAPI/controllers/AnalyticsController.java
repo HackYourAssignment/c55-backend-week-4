@@ -39,12 +39,19 @@ public class AnalyticsController {
 			@RequestParam(required = false) String eventType,
 			@RequestParam(required = false) String eventSource,
 			@RequestParam(required = false) String sessionId,
-			@RequestParam(required = false)
+			@RequestParam(name = "startTime", required = false)
 			@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime startTime,
-			@RequestParam(required = false)
+			@RequestParam(name = "startDate", required = false)
+			@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime startDate,
+			@RequestParam(name = "endTime", required = false)
 			@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime endTime
+			@RequestParam(name = "endDate", required = false)
+			@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime endDate
 	) {
-		return ResponseEntity.ok(analyticsService.getRecords(eventType, eventSource, sessionId, startTime, endTime));
+		OffsetDateTime effectiveStartTime = resolveTimestamp(startTime, startDate, "startTime", "startDate");
+		OffsetDateTime effectiveEndTime = resolveTimestamp(endTime, endDate, "endTime", "endDate");
+
+		return ResponseEntity.ok(analyticsService.getRecords(eventType, eventSource, sessionId, effectiveStartTime, effectiveEndTime));
 	}
 
 	@GetMapping("/{id}")
@@ -69,5 +76,20 @@ public class AnalyticsController {
 	@GetMapping("/summary")
 	public ResponseEntity<AnalyticsSummary> getSummary() {
 		return ResponseEntity.ok(analyticsService.getSummary());
+	}
+
+	private OffsetDateTime resolveTimestamp(
+			OffsetDateTime primaryValue,
+			OffsetDateTime aliasValue,
+			String primaryName,
+			String aliasName
+	) {
+		if (primaryValue == null) {
+			return aliasValue;
+		}
+		if (aliasValue == null || primaryValue.equals(aliasValue)) {
+			return primaryValue;
+		}
+		throw new IllegalArgumentException(primaryName + " and " + aliasName + " cannot both be provided with different values");
 	}
 }
