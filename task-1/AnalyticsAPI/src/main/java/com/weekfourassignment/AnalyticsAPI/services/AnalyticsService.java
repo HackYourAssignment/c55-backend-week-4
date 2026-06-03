@@ -44,7 +44,7 @@ public class AnalyticsService {
 				.sorted(Comparator.comparing(AnalyticsRecord::getTimestamp).reversed()
 						.thenComparing(AnalyticsRecord::getId))
 				.map(this::toResponse)
-				.collect(Collectors.toList());
+				.toList();
 	}
 
 	public AnalyticsResponse getRecordById(String id) {
