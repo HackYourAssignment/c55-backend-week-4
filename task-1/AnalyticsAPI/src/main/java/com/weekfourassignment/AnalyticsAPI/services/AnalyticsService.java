@@ -26,9 +26,9 @@ public class AnalyticsService {
 	private final AtomicLong traceSequence = new AtomicLong(0L);
 
 	public AnalyticsResponse createRecord(AnalyticsRequest request) {
-		AnalyticsRecord record = toRecord(generateId(), request);
-		records.put(record.getId(), record);
-		return toResponse(record);
+		AnalyticsRecord aRecord = toRecord(generateId(), request);
+		records.put(aRecord.getId(), aRecord);
+		return toResponse(aRecord);
 	}
 
 	public List<AnalyticsResponse> getRecords(String eventType, String eventSource, String sessionId,
@@ -87,11 +87,11 @@ public class AnalyticsService {
 	}
 
 	private AnalyticsRecord findRecord(String id) {
-		AnalyticsRecord record = records.get(id);
-		if (record == null) {
+		AnalyticsRecord aRecord = records.get(id);
+		if (aRecord == null) {
 			throw new ResourceNotFoundException("Analytics record not found with id: " + id);
 		}
-		return record;
+		return aRecord;
 	}
 
 	private AnalyticsRecord toRecord(String id, AnalyticsRequest request) {
@@ -104,13 +104,13 @@ public class AnalyticsService {
 		);
 	}
 
-	private AnalyticsResponse toResponse(AnalyticsRecord record) {
+	private AnalyticsResponse toResponse(AnalyticsRecord aRecord) {
 		return new AnalyticsResponse(
-				record.getId(),
-				record.getTimestamp(),
-				record.getEventType(),
-				record.getEventSource(),
-				record.getSessionId()
+				aRecord.getId(),
+				aRecord.getTimestamp(),
+				aRecord.getEventType(),
+				aRecord.getEventSource(),
+				aRecord.getSessionId()
 		);
 	}
 
