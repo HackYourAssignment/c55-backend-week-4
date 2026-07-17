@@ -8,6 +8,7 @@ import net.hackyourfuture.AnalyticsAPI.analyticsRecord.dto.response.SummaryRespo
 import net.hackyourfuture.AnalyticsAPI.analyticsRecord.models.AnalyticsRecord;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.time.Instant;
@@ -80,7 +81,7 @@ return ResponseEntity.ok(filteredAnalyticsReports);
 
         service.add(newRecord);
 
-        URI location = URI.create("records/" + newTraceId);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{traceId}").buildAndExpand(newTraceId).toUri();
 
         return ResponseEntity.created(location)
                 .body(
