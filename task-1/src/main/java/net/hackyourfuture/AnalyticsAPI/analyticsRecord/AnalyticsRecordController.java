@@ -1,6 +1,7 @@
 package net.hackyourfuture.AnalyticsAPI.analyticsRecord;
 
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import net.hackyourfuture.AnalyticsAPI.analyticsRecord.dto.request.AnalyticsRecordRequest;
 import net.hackyourfuture.AnalyticsAPI.analyticsRecord.dto.response.AnalyticsRecordResponse;
@@ -29,10 +30,19 @@ public AnalyticsRecordController(AnalyticsRecordService service){
 
     @GetMapping
     public ResponseEntity<List<AnalyticsRecordResponse>> getAllAnalyticsRecords(
+            @Parameter(description = "Filter records from this timestamp (inclusive)", example = "2024-05-28T00:00:00Z")
             @RequestParam(required=false) Instant timeStart,
+
+            @Parameter(description = "Filter records up to this timestamp (inclusive)", example = "2024-05-28T23:59:59Z")
             @RequestParam(required=false) Instant timeEnd,
+
+            @Parameter(description = "Filter by event type", example = "PAGE_VIEW")
             @RequestParam(required=false) String eventType,
+
+            @Parameter(description = "Filter by event source", example = "frontend")
             @RequestParam(required=false) String eventSource,
+
+            @Parameter(description = "Filter by session id", example = "session12345")
             @RequestParam(required=false) String sessionId){
 List<AnalyticsRecordResponse> filteredAnalyticsReports = service.getAll().stream()
         .filter(record -> timeStart == null || record.getTimestamp().compareTo(timeStart) >= 0)
