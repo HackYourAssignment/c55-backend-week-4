@@ -43,7 +43,7 @@ public class AnalyticsRecordService {
     ));
 
     public List<AnalyticsRecord> getAll(){
-        return analyticsRecords;
+        return Collections.unmodifiableList(analyticsRecords);
     }
 
     public Optional<AnalyticsRecord> findByTraceId(UUID traceId){
