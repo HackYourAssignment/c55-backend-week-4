@@ -22,62 +22,62 @@ import java.util.UUID;
 
 public class AnalyticsRecordController {
 
-private final AnalyticsRecordService service;
+    private final AnalyticsRecordService service;
 
-public AnalyticsRecordController(AnalyticsRecordService service){
-    this.service = service;
-}
+    public AnalyticsRecordController(AnalyticsRecordService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public ResponseEntity<List<AnalyticsRecordResponse>> getAllAnalyticsRecords(
             @Parameter(description = "Filter records from this timestamp (inclusive)", example = "2024-05-28T00:00:00Z")
-            @RequestParam(required=false) Instant timeStart,
+            @RequestParam(required = false) Instant timeStart,
 
             @Parameter(description = "Filter records up to this timestamp (inclusive)", example = "2024-05-28T23:59:59Z")
-            @RequestParam(required=false) Instant timeEnd,
+            @RequestParam(required = false) Instant timeEnd,
 
             @Parameter(description = "Filter by event type", example = "PAGE_VIEW")
-            @RequestParam(required=false) String eventType,
+            @RequestParam(required = false) String eventType,
 
             @Parameter(description = "Filter by event source", example = "frontend")
-            @RequestParam(required=false) String eventSource,
+            @RequestParam(required = false) String eventSource,
 
             @Parameter(description = "Filter by session id", example = "session12345")
-            @RequestParam(required=false) String sessionId){
-List<AnalyticsRecordResponse> filteredAnalyticsReports = service.getAll().stream()
-        .filter(record -> timeStart == null || record.getTimestamp().compareTo(timeStart) >= 0)
-        .filter(record -> timeEnd == null || record.getTimestamp().compareTo(timeEnd) <=0)
-        .filter(record -> eventType == null || record.getEventType().equalsIgnoreCase(eventType))
-        .filter(record -> eventSource == null || record.getEventSource().equalsIgnoreCase(eventSource))
-        .filter(record -> sessionId == null || record.getSessionId().equals(sessionId))
-        .map(record -> new AnalyticsRecordResponse(
-                record.getTimestamp(),
-                record.getEventType(),
-                record.getEventSource(),
-                record.getSessionId(),
-                record.getTraceId()
+            @RequestParam(required = false) String sessionId) {
+        List<AnalyticsRecordResponse> filteredAnalyticsReports = service.getAll().stream()
+                .filter(record -> timeStart == null || record.getTimestamp().compareTo(timeStart) >= 0)
+                .filter(record -> timeEnd == null || record.getTimestamp().compareTo(timeEnd) <= 0)
+                .filter(record -> eventType == null || record.getEventType().equalsIgnoreCase(eventType))
+                .filter(record -> eventSource == null || record.getEventSource().equalsIgnoreCase(eventSource))
+                .filter(record -> sessionId == null || record.getSessionId().equals(sessionId))
+                .map(record -> new AnalyticsRecordResponse(
+                        record.getTimestamp(),
+                        record.getEventType(),
+                        record.getEventSource(),
+                        record.getSessionId(),
+                        record.getTraceId()
 
-        )).toList();
+                )).toList();
 
-return ResponseEntity.ok(filteredAnalyticsReports);
+        return ResponseEntity.ok(filteredAnalyticsReports);
     }
 
-    @GetMapping ("/{traceId}")
-    public ResponseEntity<AnalyticsRecordResponse> getAnalyticsRecordByTraceId(@PathVariable UUID traceId){
+    @GetMapping("/{traceId}")
+    public ResponseEntity<AnalyticsRecordResponse> getAnalyticsRecordByTraceId(@PathVariable UUID traceId) {
         return service.findByTraceId(traceId)
                 .map(record -> new AnalyticsRecordResponse(
-                    record.getTimestamp(),
-                    record.getEventType(),
-                    record.getEventSource(),
-                    record.getSessionId(),
-                    record.getTraceId()
+                        record.getTimestamp(),
+                        record.getEventType(),
+                        record.getEventSource(),
+                        record.getSessionId(),
+                        record.getTraceId()
                 ))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<AnalyticsRecordResponse> createAnalyticsRecord(@Valid @RequestBody AnalyticsRecordRequest record){
+    public ResponseEntity<AnalyticsRecordResponse> createAnalyticsRecord(@Valid @RequestBody AnalyticsRecordRequest record) {
 
         UUID newTraceId = UUID.randomUUID();
 
@@ -95,29 +95,29 @@ return ResponseEntity.ok(filteredAnalyticsReports);
 
         return ResponseEntity.created(location)
                 .body(
-                new AnalyticsRecordResponse(
-                        newRecord.getTimestamp(),
-                        newRecord.getEventType(),
-                        newRecord.getEventSource(),
-                        newRecord.getSessionId(),
-                        newRecord.getTraceId()
-                )
+                        new AnalyticsRecordResponse(
+                                newRecord.getTimestamp(),
+                                newRecord.getEventType(),
+                                newRecord.getEventSource(),
+                                newRecord.getSessionId(),
+                                newRecord.getTraceId()
+                        )
                 );
     }
 
     @PutMapping("/{traceId}")
-    public ResponseEntity<AnalyticsRecordResponse> replaceAnalyticsReport( @PathVariable UUID traceId, @Valid @RequestBody AnalyticsRecordRequest updatedRecord){
+    public ResponseEntity<AnalyticsRecordResponse> replaceAnalyticsReport(@PathVariable UUID traceId, @Valid @RequestBody AnalyticsRecordRequest updatedRecord) {
         AnalyticsRecord newRecord = new AnalyticsRecord(
-                        updatedRecord.timestamp(),
-                        updatedRecord.eventType(),
-                        updatedRecord.eventSource(),
-                        updatedRecord.sessionId(),
-                        traceId
-                );
+                updatedRecord.timestamp(),
+                updatedRecord.eventType(),
+                updatedRecord.eventSource(),
+                updatedRecord.sessionId(),
+                traceId
+        );
 
         AnalyticsRecord replaced = service.replace(traceId, newRecord);
 
-        if(replaced == null) {
+        if (replaced == null) {
             return ResponseEntity.notFound().build();
         }
 
@@ -130,11 +130,13 @@ return ResponseEntity.ok(filteredAnalyticsReports);
                         replaced.getTraceId()
                 )
         );
-    };
+    }
+
+    ;
 
 
-    @DeleteMapping ("/{traceId}")
-    public ResponseEntity<Void> deleteAnalyticsReport(@PathVariable UUID traceId){
+    @DeleteMapping("/{traceId}")
+    public ResponseEntity<Void> deleteAnalyticsReport(@PathVariable UUID traceId) {
 
         return service.delete(traceId)
                 ? ResponseEntity.noContent().build()
@@ -142,7 +144,7 @@ return ResponseEntity.ok(filteredAnalyticsReports);
     }
 
     @GetMapping("/summary")
-    public ResponseEntity<SummaryResponse> getSummary(){
+    public ResponseEntity<SummaryResponse> getSummary() {
         return ResponseEntity.ok(service.getSummary());
     }
 

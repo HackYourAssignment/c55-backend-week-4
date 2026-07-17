@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 
-public record AnalyticsRecordRequest (
+public record AnalyticsRecordRequest(
         @NotNull(message = "Timestamp is required.")
         @Schema(example = "2024-05-28T10:15:30Z")
         Instant timestamp,
@@ -19,7 +19,7 @@ public record AnalyticsRecordRequest (
         String eventType,
 
         @NotBlank(message = "Event source is required.")
-        @Schema (example = "frontend")
+        @Schema(example = "frontend")
         String eventSource,
 
         @NotBlank(message = "Session id is required.")

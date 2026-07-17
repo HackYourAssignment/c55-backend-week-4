@@ -42,24 +42,24 @@ public class AnalyticsRecordService {
 
     ));
 
-    public List<AnalyticsRecord> getAll(){
+    public List<AnalyticsRecord> getAll() {
         return Collections.unmodifiableList(analyticsRecords);
     }
 
-    public Optional<AnalyticsRecord> findByTraceId(UUID traceId){
+    public Optional<AnalyticsRecord> findByTraceId(UUID traceId) {
         return analyticsRecords.stream()
                 .filter(record -> record.getTraceId().equals(traceId))
                 .findFirst();
     }
 
-    public AnalyticsRecord add(AnalyticsRecord record){
+    public AnalyticsRecord add(AnalyticsRecord record) {
         analyticsRecords.add(record);
         return record;
     }
 
-    public AnalyticsRecord replace(UUID traceId, AnalyticsRecord newReport){
-        for(int i=0; i < analyticsRecords.size(); i++){
-            if(analyticsRecords.get(i).getTraceId().equals(traceId)){
+    public AnalyticsRecord replace(UUID traceId, AnalyticsRecord newReport) {
+        for (int i = 0; i < analyticsRecords.size(); i++) {
+            if (analyticsRecords.get(i).getTraceId().equals(traceId)) {
                 analyticsRecords.set(i, newReport);
                 return newReport;
             }
@@ -67,11 +67,11 @@ public class AnalyticsRecordService {
         return null;
     }
 
-    public boolean delete(UUID traceId){
+    public boolean delete(UUID traceId) {
         return analyticsRecords.removeIf(report -> report.getTraceId().equals(traceId));
     }
 
-    public SummaryResponse getSummary(){
+    public SummaryResponse getSummary() {
         long totalRecords = analyticsRecords.size();
 
         Map<String, Long> eventsByType = analyticsRecords.stream().

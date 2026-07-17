@@ -15,7 +15,7 @@ class AnalyticsRecordServiceTest {
     private AnalyticsRecordService service;
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         service = new AnalyticsRecordService();
     }
 
@@ -50,7 +50,6 @@ class AnalyticsRecordServiceTest {
         assertTrue(foundedRecord.isPresent());
         assertEquals("TEST_EVENT", foundedRecord.get().getEventType());
     }
-
 
 
     @Test

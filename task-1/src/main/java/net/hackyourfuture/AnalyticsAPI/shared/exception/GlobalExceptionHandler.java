@@ -30,6 +30,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneralErrors(Exception ex) {
         log.error("Unhandled exception occurred", ex);
-        return ResponseEntity.internalServerError().body(Map.of("error",  "Internal server error, please contact support"));
+        return ResponseEntity.internalServerError().body(Map.of("error", "Internal server error, please contact support"));
     }
 }
